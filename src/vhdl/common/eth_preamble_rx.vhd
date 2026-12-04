@@ -81,6 +81,7 @@ signal reg_rpt      : byte_u := (others => '0');    -- Reference repeat rate
 signal got_rpt      : std_logic := '0';
 
 signal err_dlyct    : unsigned(2 downto 0) := (others => '0');
+signal err_out      : std_logic := '0';
 
 begin
 
@@ -90,7 +91,7 @@ rx_data.reset_p <= not raw_lock;
 rx_data.data    <= out_data;
 rx_data.write   <= out_write;
 rx_data.last    <= out_last;
-rx_data.rxerr   <= bool2bit(err_dlyct > 0);
+rx_data.rxerr   <= err_out;
 rx_data.rate    <= rate_word;
 rx_data.status  <= status;
 rx_data.tsof    <= rx_tstamp;
@@ -171,6 +172,9 @@ begin
         elsif (err_dlyct > 0) then
             err_dlyct <= err_dlyct - 1;
         end if;
+
+        err_out <= bool2bit(aux_err = '1' or reg_err = '1' or err_dlyct > 1);
+
     end if;
 end process;
 
